@@ -1,0 +1,114 @@
+{
+  "slug": "zero-training-omni",
+  "title": "A speaking 35B Omni model with zero gradient updates",
+  "category": "Multimodal AI",
+  "label": "Release note",
+  "date": "2026-12-01",
+  "readTime": "3 min",
+  "ogImage": "/images/zero-training-omni/fig2_benchmarks.png",
+  "summary": "Adding native speech output and noisy-ASR fusion to frozen WeMM-Video-35BA3B using 48 MB of closed-form Ridge bridges.",
+  "source": "https://huggingface.co/akhilaaa3/WeMM-35B-PRH-Omni",
+  "sourceLabel": "Adapters and inference code on Hugging Face",
+  "editorialNote": "Built as zero-training adapters over frozen WeMM-Video-35BA3B, Qwen3-Omni-30B-A3B, and Whisper-large-v3.",
+  "sections": [
+    {
+      "paragraphs": [
+        "`WeMM-Video-35BA3B` is strong on video, OCR, and audio reasoning, but it only outputs text and degrades in heavy background noise. `Qwen3-Omni-30B-A3B` has a stronger speech encoder and a clean 24 kHz voice head, but trails on OCR, video, and audio reasoning.",
+        "Instead of fine-tuning a 35B backbone, two closed-form Ridge adapters (`48 MB` total) bridge them directly with zero gradient updates. Vision, video, and MoE weights stay frozen, and toggling `α = 0` restores the stock model."
+      ],
+      "figure": {
+        "src": "/images/zero-training-omni/fig1_architecture.png",
+        "alt": "Architecture diagram: Qwen3 AuT and Whisper-v3 feed a 16 MB Ridge bridge into WeMM-Video-35BA3B via residual souping (alpha=0.35); Layer-24 hidden states pass through a 32 MB Ridge bridge into frozen Qwen3 Talker for 24 kHz speech output.",
+        "caption": "Zero-training wiring around frozen WeMM-Video-35BA3B. Fits on a single 80 GB GPU (`75 GB` BF16 with Talker).",
+        "wide": true
+      }
+    },
+    {
+      "heading": "How it works",
+      "paragraphs": [
+        "**Audio residual souping (`16 MB`).** Pure encoder replacement breaks non-English and non-speech skills. Blending projected features from frozen `Qwen3-Omni AuT` and `Whisper-large-v3` into `WeMM`'s native audio space at `α = 0.35` with per-frame norm matching cuts 5 dB noisy WER from `19.1%` to **`14.3%`** (`−25%` relative) without touching the rest of the model:"
+      ],
+      "formula": "h_proj = (x_donor · W + b) · (||h_native|| / ||x_donor · W + b||)\nh_out  = NormMatch((1 − α) · h_native + α · h_proj, ||h_native||)",
+      "note": "**Native speech output (`32 MB`).** Keeping only `Qwen3-Omni`'s standalone `7.5 GB` Talker stack and mapping `WeMM`'s Layer-24 hidden states via closed-form Ridge yields 24 kHz speech with `0.00%–0.38%` round-trip transcription WER."
+    },
+    {
+      "heading": "Speech samples",
+      "audioCompare": {
+        "items": [
+          {
+            "prompt": "**Audio QA** — *\"Yes, there are waves crashing rhythmically against the shore.\"*",
+            "leftLabel": "WeMM-35B-PRH (zero-training Talker)",
+            "leftSrc": "/audio/zero-training-omni/audio_1__wemm35b_ridge_normmatch.wav",
+            "rightLabel": "Native Qwen3-Omni-30B",
+            "rightSrc": "/audio/zero-training-omni/audio_1__native_qwen3_omni.wav"
+          },
+          {
+            "prompt": "**Image description** — *\"A vintage brown suitcase covered in colorful travel stickers...\"*",
+            "leftLabel": "WeMM-35B-PRH (zero-training Talker)",
+            "leftSrc": "/audio/zero-training-omni/image_1__wemm35b_ridge_normmatch.wav",
+            "rightLabel": "Native Qwen3-Omni-30B",
+            "rightSrc": "/audio/zero-training-omni/image_1__native_qwen3_omni.wav"
+          },
+          {
+            "prompt": "**Explanation** — *\"The sky appears blue during the day because sunlight scatters...\"*",
+            "leftLabel": "WeMM-35B-PRH (zero-training Talker)",
+            "leftSrc": "/audio/zero-training-omni/text_3_science__wemm35b_ridge_normmatch.wav",
+            "rightLabel": "Native Qwen3-Omni-30B",
+            "rightSrc": "/audio/zero-training-omni/text_3_science__native_qwen3_omni.wav"
+          }
+        ]
+      }
+    },
+    {
+      "heading": "Benchmarks",
+      "paragraphs": [
+        "Evaluated head-to-head against `Qwen3-Omni-30B-A3B` across 12 vision, audio reasoning, and speech benchmarks (`vLLM` Thinking mode on `MMStar` and `Clotho-AQA`), the stitched stack wins **8 of 12** with 1 exact tie (`AI2D`) and 3 pure-ASR losses."
+      ],
+      "figure": {
+        "src": "/images/zero-training-omni/fig2_benchmarks.png",
+        "alt": "Side-by-side comparison of WeMM-35B-PRH and Qwen3-Omni-30B across 7 accuracy benchmarks and 5 speech recognition error-rate benchmarks.",
+        "caption": "Head-to-head comparison across 12 benchmarks. Dashed bar on Noisy 5 dB shows stock WeMM (19.1%) before residual souping (14.3%).",
+        "wide": true
+      },
+      "table": {
+        "wide": true,
+        "headers": ["Benchmark", "Metric", "Qwen3-Omni-30B", "WeMM-35B-PRH"],
+        "align": [false, false, true, true],
+        "rows": [
+          ["`AI2D`", "Acc ↑", "**94.7%**", "**94.7%**"],
+          ["`OCRBench`", "Acc ↑", "82.7%", "**87.3%**"],
+          ["`MMAU`", "Acc ↑", "75.8%", "**79.3%**"],
+          ["`RealWorldQA`", "Acc ↑", "70.0%", "**70.7%**"],
+          ["`MMStar`", "Acc ↑", "68.7%", "**69.0%**"],
+          ["`Spoken-SQuAD`", "Contain ↑", "55.0%", "**56.5%**"],
+          ["`Clotho-AQA`", "Acc ↑", "46.5%", "**51.5%**"],
+          ["`LibriSpeech Clean`", "WER ↓", "1.44%", "**1.28%**"],
+          ["`TEDLIUM-3`", "WER ↓", "8.72%", "**3.34%**"],
+          ["`AISHELL-1`", "CER ↓", "**0.80%**", "1.03%"],
+          ["`LibriSpeech Other`", "WER ↓", "**3.07%**", "4.02%"],
+          ["`Noisy 5 dB`", "WER ↓", "**10.91%**", "14.30%"]
+        ]
+      }
+    },
+    {
+      "heading": "Audio-visual omni standing",
+      "paragraphs": [
+        "Because the adapters leave `WeMM`'s vision, video, and MoE weights untouched, its audio-visual omni and video performance carries over directly — leading both `Qwen3-Omni-30B` and `MiniCPM-o 4.5` on **75 of 83** public omni, video, and audio benchmarks."
+      ],
+      "figure": {
+        "src": "/images/zero-training-omni/fig3_omni_benchmarks.png",
+        "alt": "Horizontal bar chart of ten headline audio-visual and omni benchmarks comparing WeMM-35B-PRH, Qwen3-Omni-30B, and MiniCPM-o 4.5.",
+        "caption": "Headline audio-visual omni benchmarks from the WeMM-Video and MiniCPM-o 4.5 releases.",
+        "wide": true
+      }
+    },
+    {
+      "heading": "Trade-offs",
+      "bullets": [
+        "**Noisy & Mandarin ASR:** native `Qwen3-Omni` remains ahead on 5 dB noise (`10.9%` vs `14.3%`), `test-other`, and `AISHELL-1`.",
+        "**Expressive acting:** neutral speech is clean (`0.00%–0.38%` WER), while dramatic voice acting is flatter than native end-to-end TTS.",
+        "**Footprint & streaming:** turn-based at `75 GB` BF16; for 9B edge deployment or full-duplex streaming, `MiniCPM-o 4.5` is the better fit."
+      ]
+    }
+  ]
+}
