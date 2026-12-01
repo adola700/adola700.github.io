@@ -1,14 +1,14 @@
 {
   "slug": "zero-training-omni",
-  "title": "A speaking 35B Omni model with zero gradient updates",
+  "title": "PRH-Omni-35B: a speaking 35B Omni model with zero gradient updates",
   "category": "Multimodal AI",
   "label": "Release note",
   "date": "2026-12-01",
   "readTime": "3 min",
   "ogImage": "/images/zero-training-omni/fig2_benchmarks.png",
   "summary": "Adding native speech output and noisy-ASR fusion to frozen WeMM-Video-35BA3B using 48 MB of closed-form Ridge bridges.",
-  "source": "https://huggingface.co/akhilaaa3/WeMM-35B-PRH-Omni",
-  "sourceLabel": "Adapters and inference code on Hugging Face",
+  "source": "https://huggingface.co/akhilaaa3/PRH-Omni-35B",
+  "sourceLabel": "PRH-Omni-35B on Hugging Face",
   "editorialNote": "Built as zero-training adapters over frozen WeMM-Video-35BA3B, Qwen3-Omni-30B-A3B, and Whisper-large-v3.",
   "sections": [
     {
@@ -37,21 +37,21 @@
         "items": [
           {
             "prompt": "**Audio QA** — *\"Yes, there are waves crashing rhythmically against the shore.\"*",
-            "leftLabel": "WeMM-35B-PRH (zero-training Talker)",
+            "leftLabel": "PRH-Omni-35B",
             "leftSrc": "/audio/zero-training-omni/audio_1__wemm35b_ridge_normmatch.wav",
             "rightLabel": "Native Qwen3-Omni-30B",
             "rightSrc": "/audio/zero-training-omni/audio_1__native_qwen3_omni.wav"
           },
           {
             "prompt": "**Image description** — *\"A vintage brown suitcase covered in colorful travel stickers...\"*",
-            "leftLabel": "WeMM-35B-PRH (zero-training Talker)",
+            "leftLabel": "PRH-Omni-35B",
             "leftSrc": "/audio/zero-training-omni/image_1__wemm35b_ridge_normmatch.wav",
             "rightLabel": "Native Qwen3-Omni-30B",
             "rightSrc": "/audio/zero-training-omni/image_1__native_qwen3_omni.wav"
           },
           {
             "prompt": "**Explanation** — *\"The sky appears blue during the day because sunlight scatters...\"*",
-            "leftLabel": "WeMM-35B-PRH (zero-training Talker)",
+            "leftLabel": "PRH-Omni-35B",
             "leftSrc": "/audio/zero-training-omni/text_3_science__wemm35b_ridge_normmatch.wav",
             "rightLabel": "Native Qwen3-Omni-30B",
             "rightSrc": "/audio/zero-training-omni/text_3_science__native_qwen3_omni.wav"
@@ -66,13 +66,13 @@
       ],
       "figure": {
         "src": "/images/zero-training-omni/fig2_benchmarks.png",
-        "alt": "Side-by-side comparison of WeMM-35B-PRH and Qwen3-Omni-30B across 7 accuracy benchmarks and 5 speech recognition error-rate benchmarks.",
+        "alt": "Side-by-side comparison of PRH-Omni-35B and Qwen3-Omni-30B across 7 accuracy benchmarks and 5 speech recognition error-rate benchmarks.",
         "caption": "Head-to-head comparison across 12 benchmarks. Dashed bar on Noisy 5 dB shows stock WeMM (19.1%) before residual souping (14.3%).",
         "wide": true
       },
       "table": {
         "wide": true,
-        "headers": ["Benchmark", "Metric", "Qwen3-Omni-30B", "WeMM-35B-PRH"],
+        "headers": ["Benchmark", "Metric", "Qwen3-Omni-30B", "PRH-Omni-35B"],
         "align": [false, false, true, true],
         "rows": [
           ["`AI2D`", "Acc ↑", "**94.7%**", "**94.7%**"],
@@ -97,7 +97,7 @@
       ],
       "figure": {
         "src": "/images/zero-training-omni/fig3_omni_benchmarks.png",
-        "alt": "Horizontal bar chart of ten headline audio-visual and omni benchmarks comparing WeMM-35B-PRH, Qwen3-Omni-30B, and MiniCPM-o 4.5.",
+        "alt": "Horizontal bar chart of ten headline audio-visual and omni benchmarks comparing PRH-Omni-35B, Qwen3-Omni-30B, and MiniCPM-o 4.5.",
         "caption": "Headline audio-visual omni benchmarks from the WeMM-Video and MiniCPM-o 4.5 releases.",
         "wide": true
       }
