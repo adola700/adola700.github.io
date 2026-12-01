@@ -16,6 +16,10 @@
         "`WeMM-Video-35BA3B` is strong on video, OCR, and audio reasoning, but it only outputs text and degrades in heavy background noise. `Qwen3-Omni-30B-A3B` has a stronger speech encoder and a clean 24 kHz voice head, but trails on OCR, video, and audio reasoning.",
         "Instead of fine-tuning a 35B backbone, two closed-form Ridge adapters (`48 MB` total) bridge them directly with zero gradient updates. Vision, video, and MoE weights stay frozen, and toggling `α = 0` restores the stock model."
       ],
+      "bullets": [
+        "**Inputs:** Text, Image, Audio, Video (audio-visual)",
+        "**Outputs:** Text, 24 kHz Speech"
+      ],
       "figure": {
         "src": "/images/zero-training-omni/fig1_architecture.png",
         "alt": "Architecture diagram: Qwen3 AuT and Whisper-v3 feed a 16 MB Ridge bridge into WeMM-Video-35BA3B via residual souping (alpha=0.35); Layer-24 hidden states pass through a 32 MB Ridge bridge into frozen Qwen3 Talker for 24 kHz speech output.",
